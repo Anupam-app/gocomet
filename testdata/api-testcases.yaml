@@ -1,0 +1,44 @@
+# Declarative API test cases. Each entry is executed by tests/api/data-driven.spec.ts
+# Base URL comes from playwright.config.ts (API_BASE_URL, defaults to https://reqres.in)
+
+- name: Get single user details
+  method: GET
+  endpoint: /api/users/2
+  expected_status: 200
+  assertions:
+    - response.data.id == 2
+    - response.data.email != ""
+
+- name: List users returns a page
+  method: GET
+  endpoint: /api/users?page=1
+  expected_status: 200
+  assertions:
+    - response.page == 1
+    - response.data.length > 0
+
+- name: Create a user
+  method: POST
+  endpoint: /api/users
+  payload:
+    name: morpheus
+    job: leader
+  expected_status: 201
+  assertions:
+    - response.name == morpheus
+    - response.job == leader
+
+- name: Update a user
+  method: PUT
+  endpoint: /api/users/2
+  payload:
+    name: neo
+    job: the one
+  expected_status: 200
+  assertions:
+    - response.name == neo
+
+- name: Unknown user returns 404
+  method: GET
+  endpoint: /api/users/23
+  expected_status: 404
